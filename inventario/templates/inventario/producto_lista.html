@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Productos{% endblock %}
+{% block content %}
+<h1>Productos</h1>
+
+<form method="get" class="busqueda">
+    <div class="busqueda-campos">
+        <div>
+            {{ form_busqueda.nombre.label_tag }}
+            {{ form_busqueda.nombre }}
+        </div>
+        <div>
+            {{ form_busqueda.sku.label_tag }}
+            {{ form_busqueda.sku }}
+        </div>
+        <div>
+            {{ form_busqueda.estado.label_tag }}
+            {{ form_busqueda.estado }}
+        </div>
+        <div>
+            <button class="btn" type="submit">Buscar</button>
+            <a class="btn btn-secondary" href="{% url 'inventario:producto_lista' %}">Limpiar</a>
+        </div>
+    </div>
+</form>
+
+{% if productos %}
+<table>
+    <thead>
+        <tr><th>Nombre</th><th>SKU</th><th>Precio</th><th>Stock</th><th>Activo</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+        {% for producto in productos %}
+        <tr>
+            <td><a href="{% url 'inventario:producto_detalle' producto.pk %}">{{ producto.nombre }}</a></td>
+            <td>{{ producto.sku }}</td>
+            <td>${{ producto.precio }}</td>
+            <td>{{ producto.stock }}</td>
+            <td>{% if producto.activo %}Sí{% else %}No{% endif %}</td>
+            <td>
+                <a href="{% url 'inventario:producto_editar' producto.pk %}">Editar</a>
+                {% if perms.inventario.puede_eliminar_producto %}
+                    | <a href="{% url 'inventario:producto_eliminar' producto.pk %}">Eliminar</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if is_paginated %}
+<p>
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+    Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Siguiente</a>{% endif %}
+</p>
+{% endif %}
+
+{% else %}
+<p>No se encontraron productos con esos criterios.</p>
+{% endif %}
+{% endblock %}
